@@ -1,6 +1,7 @@
 const Portfolio = {
     name: "Ahron",
     role: "IT Student and Aspiring Full Stack Developer & IT Support Engineer",
+    subtitle: "Hardware • Software • Networking • Backend",
 
     About: `
         I am a second-year IT student with a passion
@@ -26,10 +27,11 @@ const Portfolio = {
     Contact: {
         email: "ahronclintlaguerta@gmail.com",
         phone: "099-623-511-866",
-        linkedin: "https://www.linkedin.com/in/ahron laguerta-035662448/",
+        linkedin: "https://www.linkedin.com/in/ahron-laguerta-035662448/",
         github: "https://github.com/erxuixclnt-blip"
     }
 };
+
 
 const header = document.createElement("header");
 
@@ -89,7 +91,6 @@ const intro = document.createElement("p");
 intro.textContent =
     "I build digital experiences with modern technologies and creative solutions.";
 
-
 const buttons = document.createElement("div");
 buttons.className = "hero-buttons";
 
@@ -109,10 +110,12 @@ heroText.append(greeting, role, subtitle, intro, buttons);
 
 const profile = document.createElement("div");
 profile.className = "profile-picture";
+profile.title = "Click to change profile picture";
 
 const profileImage = document.createElement("img");
-profileImage.src = "images/logo.png";
-profileImage.alt = "Portfolio logo";
+const savedImage = localStorage.getItem("savedProfilePicture");
+profileImage.src = savedImage ? savedImage : "./logo.png";
+profileImage.alt = "Profile Picture";
 
 const imageInput = document.createElement("input");
 imageInput.type = "file";
@@ -130,7 +133,13 @@ imageInput.addEventListener("change", function () {
     const file = imageInput.files[0];
 
     if (file) {
-        profileImage.src = URL.createObjectURL(file);
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const base64Image = e.target.result;
+            profileImage.src = base64Image;
+            localStorage.setItem("savedProfilePicture", base64Image);
+        };
+        reader.readAsDataURL(file);
     }
 });
 
