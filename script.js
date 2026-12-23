@@ -132,15 +132,31 @@ profile.addEventListener("click", function () {
 imageInput.addEventListener("change", function () {
     const file = imageInput.files[0];
 
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-            const base64Image = e.target.result;
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+            const canvas = document.createElement("canvas");
+            const size = 300;
+            const scale = Math.min(size / img.width, size / img.height, 1);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const base64Image = canvas.toDataURL("image/jpeg", 0.8);
             profileImage.src = base64Image;
-            localStorage.setItem("savedProfilePicture", base64Image);
+
+            try {
+                localStorage.setItem("savedProfilePicture", base64Image);
+            } catch (err) {
+                alert("Masyadong malaki ang larawan. Pumili ng mas maliit.");
+            }
         };
-        reader.readAsDataURL(file);
-    }
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
 });
 
 home.append(heroText, profile);
